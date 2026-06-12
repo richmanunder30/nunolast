@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isValidAsset(data) {
+      return data.keys().hasAll(['id', 'userId']) &&
+             data.id is string &&
+             data.userId == request.auth.uid;
+    }
+    
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'userId']) &&
+             data.id is string &&
+             data.userId == request.auth.uid;
+    }
+    
+    function isValidAlert(data) {
+      return data.keys().hasAll(['id', 'userId']) &&
+             data.id is string &&
+             data.userId == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() && request.auth.uid == userId;
+      
+      match /config/{configId} {
+        allow read: if isSignedIn() && request.auth.uid == userId;
+        allow write: if isSignedIn() && request.auth.uid == userId;
+      }
+      
+      match /assets/{assetId} {
+        allow read: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn() && request.auth.uid == userId && isValidId(assetId) && isValidAsset(incoming());
+        allow update: if isSignedIn() && request.auth.uid == userId && isValidId(assetId) && isValidAsset(incoming());
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(assetId);
+      }
+      
+      match /transactions/{transactionId} {
+        allow read: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn() && request.auth.uid == userId && isValidId(transactionId) && isValidTransaction(incoming());
+        allow update: if isSignedIn() && request.auth.uid == userId && isValidId(transactionId) && isValidTransaction(incoming());
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(transactionId);
+      }
+      
+      match /alerts/{alertId} {
+        allow read: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn() && request.auth.uid == userId && isValidId(alertId) && isValidAlert(incoming());
+        allow update: if isSignedIn() && request.auth.uid == userId && isValidId(alertId) && isValidAlert(incoming());
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(alertId);
+      }
+    }
+  }
+}

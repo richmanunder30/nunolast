@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "Asset": {
+      "title": "Asset",
+      "description": "A financial asset owned by the user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "symbol": { "type": "string" },
+        "amount": { "type": "string" },
+        "price": { "type": "string" },
+        "totalValue": { "type": "string" },
+        "change": { "type": "string" },
+        "isPositive": { "type": "boolean" },
+        "category": { "type": "string" },
+        "icon": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "name", "symbol", "amount", "price", "totalValue", "change", "isPositive", "category", "userId"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "A financial transaction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "amount": { "type": "string" },
+        "asset": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "date", "title", "type", "amount", "asset", "userId"]
+    },
+    "Alert": {
+      "title": "Alert",
+      "description": "A user-defined alert",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "target": { "type": "string" },
+        "condition": { "type": "string" },
+        "date": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "type", "title", "isActive", "userId"]
+    },
+    "UserConfig": {
+      "title": "User Config",
+      "description": "User specific configurations",
+      "type": "object",
+      "properties": {
+        "currency": { "type": "string" },
+        "language": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}/assets/{assetId}": {
+      "schema": { "$ref": "Asset" },
+      "description": "Assets owned by user"
+    },
+    "users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "Transaction" },
+      "description": "Transactions made by user"
+    },
+    "users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "Alert" },
+      "description": "Alerts set by user"
+    },
+    "users/{userId}/config/{configId}": {
+      "schema": { "$ref": "UserConfig" },
+      "description": "User configuration"
+    }
+  }
+}
